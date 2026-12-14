@@ -2,6 +2,9 @@
 <html>
     <head>
         <title>Studio Lite alpha-1</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
         <link rel="stylesheet" href="./app/thirdparty/7.css" />
         <link rel="stylesheet" href="./app/app.css" />
         <link rel="stylesheet" href="./app/thirdparty/jstree/style.min.css" />
@@ -12,7 +15,7 @@
         <div class="title-bar active">
             <div class="title-bar-text title-bar-icon icon-studio">Studio Lite (alpha-1)</div>
             <div class="title-bar-controls" style="margin-right: 5px;">
-                <form action="https://github.com/asicosilomu/studio-lite">
+                <form action="https://github.com/renatoehzproyectos/robxol-exe">
                     <button type="submit" aria-label="Minimize" class="github">GitHub</button>
                 </form>
             </div>
@@ -70,22 +73,36 @@
                 </ul>
             </li>
         </ul>
+
+        <!-- Mobile toolbar -->
+        <div class="mobile-toolbar" id="mobileToolbar">
+            <button type="button" id="btnToggleExplorer" title="Explorer">Explorer</button>
+            <button type="button" id="btnToggleProps" title="Properties">Props</button>
+            <button type="button" id="btnToggleConsole" title="Console">Console</button>
+            <button type="button" id="btnToggleControls" title="Controls" class="active">Controls</button>
+        </div>
+
         <div class="message" style="display: none"><span></span></div>
         <div class="onboarding" style="display: none">
             <h1>Welcome to Studio Lite (alpha-1)!</h1>
             <button>Load file from server</button>
             <h1>or</h1>
             <label for="browse">Open from your computer &#40;binary RBXL/RBXM only&#41;</label>
-            <input type="file" id="browse">
+            <input type="file" id="browse" accept=".rbxl,.rbxm,application/octet-stream">
             <h4 style="margin-top: 50px; margin-bottom: 0;">This is alpha software!</h4>
             <span>Please treat it as such! Don't expect stability or completeness.</span>
             <span>Make sure to report any issues you find :&#41;</span>
+            <p class="mobile-hint">On mobile: drag the 3D view to look around. Use the on-screen joystick to move.</p>
         </div>
         <div class="editor" style="display: none"></div>
-        <div class="rightPane">
+
+        <div class="rightPane" id="rightPane">
             <div class="window glass active">
                 <div class="title-bar">
                     <div class="title-bar-text">Explorer</div>
+                    <div class="title-bar-controls mobile-only">
+                        <button aria-label="Close" class="close" id="closeExplorer"></button>
+                    </div>
                 </div>
                 <div class="window-body">
                     <menu role="tablist">
@@ -99,20 +116,42 @@
             <div class="window glass active">
                 <div class="title-bar">
                     <div class="title-bar-text" id="propertiesTitle">Properties</div>
+                    <div class="title-bar-controls mobile-only">
+                        <button aria-label="Close" class="close" id="closeProps"></button>
+                    </div>
                 </div>
                 <div class="properties window-body"><span class="loader animate" style="display: none;"></span><table><tbody></tbody></table></div>
             </div>
         </div>
-        <div class="console window glass active">
+
+        <div class="console window glass active" id="consolePane">
             <div class="title-bar">
                 <div class="title-bar-text">Console</div>
+                <div class="title-bar-controls mobile-only">
+                    <button aria-label="Close" class="close" id="closeConsole"></button>
+                </div>
             </div>
             <div class="log window-body"></div>
         </div>
+
+        <!-- Mobile virtual controls -->
+        <div class="mobile-controls" id="mobileControls">
+            <div class="joystick-zone" id="joystickZone">
+                <div class="joystick-base" id="joystickBase">
+                    <div class="joystick-stick" id="joystickStick"></div>
+                </div>
+            </div>
+            <div class="vertical-buttons">
+                <button type="button" id="btnMoveUp" class="vert-btn">▲ Up</button>
+                <button type="button" id="btnMoveDown" class="vert-btn">▼ Down</button>
+            </div>
+        </div>
+
         <div class="status-bar">
             <p class="status-bar-field status">Ready</p>
             <div class="status-bar-field flexcenter"><div role="progressbar" class="animate"></div></div>
         </div>
+
         <dialog id="remoteload">
             <div class="window glass active is-bright">
                 <div class="title-bar">
