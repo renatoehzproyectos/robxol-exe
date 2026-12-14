@@ -49,12 +49,29 @@ function threeNodeToTreeData(node) {
 }
 let treeRefresh2 = () => {};
 
+// ---- Mobile / responsive helpers ----
+function isMobileLayout() {
+	return window.matchMedia("(max-width: 900px), (pointer: coarse)").matches;
+}
+
+function getViewportWidth() {
+	if (isMobileLayout()) return window.innerWidth;
+	return Math.max(100, window.innerWidth - 400);
+}
+function getViewportHeight() {
+	if (isMobileLayout()) {
+		// title + menubar + mobile toolbar (~48px) + statusbar
+		return Math.max(100, window.innerHeight - 29 - 29 - 48 - 27);
+	}
+	return Math.max(100, window.innerHeight - 200 - 29 - 34);
+}
+
 let renderer = new StudioLiteRenderer({
 	get width() {
-		return window.innerWidth - 400;
+		return getViewportWidth();
 	},
 	get height() {
-		return window.innerHeight - 200 - 29 - 34;
+		return getViewportHeight();
 	},
 	sharedFunctions: {
 		print: print,
@@ -165,7 +182,6 @@ async function start() {
 				throw new Error("Failed to fetch. Please reload.");
 			}
 			window.data = await fileData.arrayBuffer();
-			// we read it successfully, make the bar green from now on!
 			bar.classList.remove("paused");
 			status.innerText = `Loading ${placeName}`;
 			await sleep(200);
@@ -174,7 +190,6 @@ async function start() {
 			placeName = file.name;
 			status.innerText = `Fetching ${placeName}`;
 			window.data = await file.arrayBuffer();
-			// we read it successfully, make the bar green from now on!
 			bar.classList.remove("paused");
 			status.innerText = `Loading ${placeName}`;
 			await sleep(200);
@@ -360,7 +375,7 @@ async function start() {
 					opt.selected = true;
 					sel.disabled = true;
 					sel.appendChild(opt);
-					two.appendChild(sel);					
+					two.appendChild(sel);
 				} else {
 					two.innerText = parsePropValue(key, instance[key]);
 				}
@@ -500,7 +515,12 @@ const menuchangelog = document.body.querySelector("#menuitem-changelog");
 menuchangelog.addEventListener("click", () => openNotepad("changelog.txt", `Studio Lite Changelog
 
 New in alpha-1:
-- Initial release.`));
+- Initial release.
+
+Mobile support:
+- Responsive layout with toggleable Explorer / Properties / Console
+- Touch drag to look around
+- Virtual joystick + Up/Down buttons for movement`));
 
 const examples = [
 	"examples/Classic-Crossroads.rbxl",
@@ -573,7 +593,11 @@ browse.addEventListener("input", () => {
 
 window.addEventListener("resize", () => {
 	renderer.resize();
-})
+});
+// Also listen to visualViewport for mobile browser chrome changes
+if (window.visualViewport) {
+	window.visualViewport.addEventListener("resize", () => renderer.resize());
+}
 
 const tree = document.body.querySelector(".tree");
 const tree2 = document.body.querySelector(".tree2");
@@ -651,7 +675,7 @@ $('.tree2').on("changed.jstree", async function (e, data) {
 				clr.disabled = true;
 				clr.value = "#" + node[key].toString(16);
 				two.appendChild(clr);
-				let span = document.createElement("span");
+				let span = interText = document.createElement("span");
 				span.innerHTML = `&nbsp;${clr.value}`;
 				two.appendChild(span);
 			} else if ([true, false].indexOf(node[key]) !== -1) {
@@ -695,3 +719,145 @@ print("Welcome to Studio Lite (alpha-1)!");
 rendering = true;
 
 treeRefresh2();
+
+// ========== Mobile UI wiring ==========
+(function initMobileUI() {
+	const rightPane = document.getElementById("rightPane");
+	const consolePane = document.getElementById("consolePane");
+	const mobileControls = document.getElementById("mobileControls");
+	const btnExplorer = document.getElementById("btnToggleExplorer");
+	const btnProps = document.getElementById("btnToggleProps");
+	const btnConsole = document.getElementById("btnToggleConsole");
+	const btnControls = document.getElementById("btnToggleControls");
+	const closeExplorer = document.getElementById("closeExplorer");
+	const closeProps = document.getElementById("closeProps");
+	const closeConsole = document.getElementById("closeConsole");
+
+	function closeAllPanels() {
+		rightPane?.classList.remove("open");
+		consolePane?.classList.remove("open");
+		btnExplorer?.classList.remove("active");
+		btnProps?.classList.remove("active");
+		btnConsole?.classList.remove("active");
+	}
+
+	btnExplorer?.addEventListener("click", () => {
+		const open = rightPane.classList.toggle("open");
+		btnExplorer.classList.toggle("active", open);
+		if (open) {
+			consolePane?.classList.remove("open");
+			btnConsole?.classList.remove("active");
+		}
+	});
+	btnProps?.addEventListener("click", () => {
+		const open = rightPane.classList.toggle("open");
+		btnProps.classList.toggle("active", open);
+		if (open) {
+			consolePane?.classList.remove("open");
+			btnConsole?.classList.remove("active");
+		}
+	});
+	btnConsole?.addEventListener("click", () => {
+		const open = consolePane.classList.toggle("open");
+		btnConsole.classList.toggle("active", open);
+		if (open) {
+			rightPane?.classList.remove("open");
+			btnExplorer?.classList.remove("active");
+			btnProps?.classList.remove("active");
+		}
+	});
+	btnControls?.addEventListener("click", () => {
+		const visible = mobileControls.classList.toggle("visible");
+		btnControls.classList.toggle("active", visible);
+	});
+
+	closeExplorer?.addEventListener("click", closeAllPanels);
+	closeProps?.addEventListener("click", closeAllPanels);
+	closeConsole?.addEventListener("click", () => {
+		consolePane?.classList.remove("open");
+		btnConsole?.classList.remove("active");
+	});
+
+	// Show controls by default on mobile
+	if (isMobileLayout()) {
+		mobileControls?.classList.add("visible");
+		btnControls?.classList.add("active");
+	}
+
+	// ---- Virtual joystick ----
+	const base = document.getElementById("joystickBase");
+	const stick = document.getElementById("joystickStick");
+	const zone = document.getElementById("joystickZone");
+	if (base && stick && zone && renderer.controls) {
+		const maxRadius = 40;
+		let active = false;
+		let pointerId = null;
+
+		function setStick(dx, dy) {
+			const len = Math.hypot(dx, dy);
+			let nx = dx, ny = dy;
+			if (len > maxRadius) {
+				nx = (dx / len) * maxRadius;
+				ny = (dy / len) * maxRadius;
+			}
+			stick.style.transform = `translate(calc(-50% + ${nx}px), calc(-50% + ${ny}px))`;
+			const jx = nx / maxRadius;
+			const jy = -ny / maxRadius; // invert Y so up = forward
+			renderer.controls.setJoystickInput(jx, jy);
+		}
+
+		function resetStick() {
+			stick.style.transform = "translate(-50%, -50%)";
+			renderer.controls.clearJoystickInput();
+			active = false;
+			pointerId = null;
+		}
+
+		function onDown(e) {
+			e.preventDefault();
+			e.stopPropagation();
+			active = true;
+			pointerId = e.pointerId;
+			base.setPointerCapture?.(e.pointerId);
+			const rect = base.getBoundingClientRect();
+			const cx = rect.left + rect.width / 2;
+			const cy = rect.top + rect.height / 2;
+			setStick(e.clientX - cx, e.clientY - cy);
+		}
+		function onMove(e) {
+			if (!active || e.pointerId !== pointerId) return;
+			e.preventDefault();
+			const rect = base.getBoundingClientRect();
+			const cx = rect.left + rect.width / 2;
+			const cy = rect.top + rect.height / 2;
+			setStick(e.clientX - cx, e.clientY - cy);
+		}
+		function onUp(e) {
+			if (e.pointerId !== pointerId) return;
+			resetStick();
+		}
+
+		base.addEventListener("pointerdown", onDown);
+		base.addEventListener("pointermove", onMove);
+		base.addEventListener("pointerup", onUp);
+		base.addEventListener("pointercancel", onUp);
+	}
+
+	// Up / Down buttons
+	const btnUp = document.getElementById("btnMoveUp");
+	const btnDown = document.getElementById("btnMoveDown");
+	function bindVert(btn, isUp) {
+		if (!btn || !renderer.controls) return;
+		const set = (pressed) => {
+			btn.classList.toggle("active", pressed);
+			if (isUp) renderer.controls.setVertical(pressed, renderer.controls.moveDown);
+			else renderer.controls.setVertical(renderer.controls.moveUp, pressed);
+		};
+		btn.addEventListener("pointerdown", (e) => { e.preventDefault(); set(true); });
+		btn.addEventListener("pointerup", () => set(false));
+		btn.addEventListener("pointerleave", () => set(false));
+		btn.addEventListener("pointercancel", () => set(false));
+	}
+	bindVert(btnUp, true);
+	bindVert(btnDown, false);
+})();
