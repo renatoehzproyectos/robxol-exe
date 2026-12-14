@@ -2,32 +2,45 @@ body {
     margin: 0;
     font-family: sans-serif;
     --window-background-color: #805ba5;
+    --side-panel-width: 400px;
+    --console-height: 200px;
+    --titlebar-height: 29px;
+    --menubar-height: 29px;
+    --statusbar-height: 27px;
+    overflow: hidden;
+    touch-action: manipulation;
+    -webkit-text-size-adjust: 100%;
 }
 
 dialog {
     background-color: #ffffffff;
     border: none;
     padding: 0;
+    max-width: 95vw;
+    max-height: 90vh;
 }
 
 .rightPane {
-    height: calc(100vh - 29px - 29px - 27px + 4px);
-    width: 400px;
+    height: calc(100vh - var(--titlebar-height) - var(--menubar-height) - var(--statusbar-height) + 4px);
+    width: var(--side-panel-width);
     position: absolute;
-    top: 56px;
-    left: calc(100vw - 400px);
+    top: calc(var(--titlebar-height) + var(--menubar-height) - 2px);
+    left: calc(100vw - var(--side-panel-width));
     background-color: white;
     overflow: hidden;
     z-index: 2;
+    transition: transform 0.25s ease, opacity 0.25s ease;
 }
 
 .console {
     position: absolute;
-    height: calc(200px - 22px);
-    width: calc(100vw - 400px);
-    top: calc(100vh - 206px);
+    height: calc(var(--console-height) - 22px);
+    width: calc(100vw - var(--side-panel-width));
+    top: calc(100vh - var(--console-height) - var(--statusbar-height) + 21px);
     background-color: white;
     overflow: hidden;
+    z-index: 2;
+    transition: transform 0.25s ease, opacity 0.25s ease;
 }
 
 .title {
@@ -49,8 +62,9 @@ dialog {
 
 .tree, .tree2, .properties {
     --height: calc(50vh - 29px - 14.5px - 17px - 13.5px - 6px + 2px);
-    overflow: scroll;
-    width: 385px;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+    width: calc(var(--side-panel-width) - 15px);
 }
 
 .tree, .tree2 {
@@ -78,8 +92,8 @@ table > tbody > tr:hover {
 
 .message, .onboarding {
     position: absolute;
-    width: calc(100vw - 400px);
-    height: calc(100vh - 200px - 29px - 29px);
+    width: calc(100vw - var(--side-panel-width));
+    height: calc(100vh - var(--console-height) - var(--titlebar-height) - var(--menubar-height));
     background-color: rgba(221, 221, 221, .5);
     display: flex;
     justify-content: center;
@@ -89,19 +103,26 @@ table > tbody > tr:hover {
     text-shadow: 2px 0 #000, -2px 0 #000, 0 2px #000, 0 -2px #000,
          1px 1px #000, -1px -1px #000, 1px -1px #000, -1px 1px #000;
     cursor: url(../content/Textures/ArrowFarCursor.png), auto;
+    z-index: 1;
 }
 
 .onboarding {
     flex-direction: column;
+    padding: 16px;
+    box-sizing: border-box;
+    text-align: center;
 }
 
 .onboarding > h1 {
     width: fit-content;
     font-size: 44px;
+    margin: 8px 0;
 }
 
 .onboarding > button {
     font-size: 40px;
+    min-height: 48px;
+    padding: 12px 24px;
 }
 
 .onboarding > :is(button, input, label),
@@ -109,23 +130,32 @@ table > tbody > tr:hover {
     cursor: url(../content/Textures/ArrowCursor.png), auto !important;
 }
 
+.mobile-hint {
+    display: none;
+    font-size: 16px;
+    margin-top: 16px;
+    max-width: 90%;
+}
+
 .editor {
     position: absolute;
-    width: calc(100vw - 410px);
-    height: calc(100vh - 215px - 29px - 29px);
+    width: calc(100vw - var(--side-panel-width) - 10px);
+    height: calc(100vh - var(--console-height) - var(--titlebar-height) - var(--menubar-height) - 15px);
     background-color: white;
     color: black;
     padding: 5px;
     font-size: 22px;
     font-family: monospace;
-    overflow: scroll;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
     z-index: 10001;
 }
 
 .log {
     height: calc(100% - 35px);
     width: calc(100% - 12px);
-    overflow: scroll;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
     font-family: monospace;
     font-size: 18px;
 }
@@ -144,20 +174,22 @@ body > .title-bar {
 
 body > ul[role=menubar] {
     position: absolute;
-    top: 29px;
+    top: var(--titlebar-height);
     left: 0;
     width: 100vw;
     z-index: 10002;
 }
 
 canvas {
-    margin-top: 58px;
+    margin-top: calc(var(--titlebar-height) + var(--menubar-height));
     cursor: url(../content/Textures/ArrowFarCursor.png), auto;
+    touch-action: none;
+    display: block;
 }
 
 .status-bar {
     position: absolute;
-    top: calc(100vh - 27px);
+    top: calc(100vh - var(--statusbar-height));
     width: calc(100vw - 2px);
     margin: 0;
     z-index: 3;
@@ -193,8 +225,8 @@ canvas {
 }
 
 #notepad .window-body {
-    width: 700px;
-    height: 400px;
+    width: min(700px, 90vw);
+    height: min(400px, 70vh);
 }
 
 #notepad textarea {
@@ -210,7 +242,7 @@ canvas {
 }
 
 *[role=menubar] {
-    height: 29px;
+    height: var(--menubar-height);
 }
 
 .status-bar {
@@ -238,4 +270,260 @@ canvas {
 
 .title-bar.active .github, .title-bar.active .github::before {
     background: var(--control-background) !important;
+}
+
+/* ========== Mobile toolbar & controls ========== */
+.mobile-toolbar {
+    display: none;
+    position: fixed;
+    top: calc(var(--titlebar-height) + var(--menubar-height));
+    left: 0;
+    right: 0;
+    z-index: 10003;
+    background: rgba(128, 91, 165, 0.92);
+    padding: 6px 8px;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+}
+
+.mobile-toolbar button {
+    min-height: 36px;
+    min-width: 64px;
+    padding: 6px 12px;
+    font-size: 14px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.4);
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    text-shadow: 0 1px 2px #000;
+}
+
+.mobile-toolbar button.active {
+    background: rgba(255,255,255,0.45);
+    border-color: #fff;
+}
+
+.mobile-controls {
+    display: none;
+    position: fixed;
+    bottom: calc(var(--statusbar-height) + 12px);
+    left: 0;
+    right: 0;
+    z-index: 10004;
+    pointer-events: none;
+    padding: 0 12px;
+    box-sizing: border-box;
+    justify-content: space-between;
+    align-items: flex-end;
+}
+
+.mobile-controls.visible {
+    display: flex;
+}
+
+.joystick-zone {
+    pointer-events: auto;
+    width: 140px;
+    height: 140px;
+    position: relative;
+}
+
+.joystick-base {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.35);
+    border: 2px solid rgba(255,255,255,0.5);
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    touch-action: none;
+}
+
+.joystick-stick {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.75);
+    border: 2px solid rgba(0,0,0,0.3);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    touch-action: none;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+}
+
+.vertical-buttons {
+    pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 16px;
+    margin-right: 8px;
+}
+
+.vert-btn {
+    min-width: 72px;
+    min-height: 48px;
+    font-size: 15px;
+    border-radius: 10px;
+    border: 2px solid rgba(255,255,255,0.6);
+    background: rgba(0,0,0,0.45);
+    color: #fff;
+    text-shadow: 0 1px 2px #000;
+    touch-action: manipulation;
+    user-select: none;
+}
+
+.vert-btn:active, .vert-btn.active {
+    background: rgba(128, 91, 165, 0.85);
+    border-color: #fff;
+}
+
+.mobile-only {
+    display: none !important;
+}
+
+/* ========== Responsive / Mobile layout ========== */
+@media (max-width: 900px), (pointer: coarse) {
+    :root {
+        --side-panel-width: 0px;
+        --console-height: 0px;
+    }
+
+    body {
+        --side-panel-width: 0px;
+        --console-height: 0px;
+    }
+
+    .mobile-toolbar {
+        display: flex;
+    }
+
+    .mobile-hint {
+        display: block;
+    }
+
+    .mobile-only {
+        display: block !important;
+    }
+
+    /* Full-width viewport */
+    .message, .onboarding {
+        width: 100vw;
+        height: calc(100vh - var(--titlebar-height) - var(--menubar-height) - 48px - var(--statusbar-height));
+        top: calc(var(--titlebar-height) + var(--menubar-height) + 48px);
+        font-size: 18px;
+    }
+
+    .onboarding > h1 {
+        font-size: 28px;
+    }
+
+    .onboarding > button {
+        font-size: 22px;
+        min-height: 52px;
+    }
+
+    .editor {
+        width: 100vw;
+        height: calc(100vh - var(--titlebar-height) - var(--menubar-height) - 48px - var(--statusbar-height));
+        top: calc(var(--titlebar-height) + var(--menubar-height) + 48px);
+        left: 0;
+        font-size: 16px;
+    }
+
+    canvas {
+        margin-top: calc(var(--titlebar-height) + var(--menubar-height) + 48px);
+    }
+
+    /* Side panels as overlays */
+    .rightPane {
+        width: min(360px, 92vw);
+        height: calc(100vh - var(--titlebar-height) - var(--menubar-height) - 48px - var(--statusbar-height));
+        top: calc(var(--titlebar-height) + var(--menubar-height) + 48px);
+        left: auto;
+        right: 0;
+        transform: translateX(110%);
+        opacity: 0;
+        pointer-events: none;
+        box-shadow: -4px 0 16px rgba(0,0,0,0.35);
+        z-index: 10010;
+    }
+
+    .rightPane.open {
+        transform: translateX(0);
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .rightPane .tree,
+    .rightPane .tree2,
+    .rightPane .properties {
+        width: calc(100% - 12px);
+        --height: calc(50% - 40px);
+    }
+
+    .console {
+        width: 100vw;
+        height: min(220px, 35vh);
+        top: auto;
+        bottom: var(--statusbar-height);
+        left: 0;
+        transform: translateY(110%);
+        opacity: 0;
+        pointer-events: none;
+        z-index: 10010;
+        box-shadow: 0 -4px 16px rgba(0,0,0,0.35);
+    }
+
+    .console.open {
+        transform: translateY(0);
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .log {
+        font-size: 14px;
+    }
+
+    /* Make menubar items easier to hit */
+    body > ul[role=menubar] li[role=menuitem] {
+        padding: 6px 10px;
+    }
+
+    #notepad .window-body {
+        width: 92vw;
+        height: 70vh;
+    }
+}
+
+/* Extra small phones */
+@media (max-width: 480px) {
+    .onboarding > h1 {
+        font-size: 22px;
+    }
+    .onboarding > button {
+        font-size: 18px;
+    }
+    .joystick-zone {
+        width: 120px;
+        height: 120px;
+    }
+    .joystick-base {
+        width: 100px;
+        height: 100px;
+    }
+    .joystick-stick {
+        width: 44px;
+        height: 44px;
+    }
+    .vert-btn {
+        min-width: 60px;
+        min-height: 44px;
+        font-size: 13px;
+    }
 }
