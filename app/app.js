@@ -60,7 +60,6 @@ function getViewportWidth() {
 }
 function getViewportHeight() {
 	if (isMobileLayout()) {
-		// title + menubar + mobile toolbar (~48px) + statusbar
 		return Math.max(100, window.innerHeight - 29 - 29 - 48 - 27);
 	}
 	return Math.max(100, window.innerHeight - 200 - 29 - 34);
@@ -132,7 +131,6 @@ function setTitle(t) {
 }
 
 let file = "";
-
 let placeName = "Start Page";
 
 function barError() {
@@ -594,7 +592,6 @@ browse.addEventListener("input", () => {
 window.addEventListener("resize", () => {
 	renderer.resize();
 });
-// Also listen to visualViewport for mobile browser chrome changes
 if (window.visualViewport) {
 	window.visualViewport.addEventListener("resize", () => renderer.resize());
 }
@@ -639,7 +636,6 @@ let propTable = document.body.querySelector(".properties > table > tbody");
 let propSpinner = document.body.querySelector(".properties > .loader");
 
 treeRefresh2 = () => {
-	// don't render what we can't see!
 	if (tree2.style.display === "none") { treeRefresh2Pending = true; return; }
 	treeRef2.settings.core.data = threeNodeToTreeData([renderer.scene]);
 	treeRef2.refresh();
@@ -675,7 +671,7 @@ $('.tree2').on("changed.jstree", async function (e, data) {
 				clr.disabled = true;
 				clr.value = "#" + node[key].toString(16);
 				two.appendChild(clr);
-				let span = interText = document.createElement("span");
+				let span = document.createElement("span");
 				span.innerHTML = `&nbsp;${clr.value}`;
 				two.appendChild(span);
 			} else if ([true, false].indexOf(node[key]) !== -1) {
@@ -778,17 +774,14 @@ treeRefresh2();
 		btnConsole?.classList.remove("active");
 	});
 
-	// Show controls by default on mobile
 	if (isMobileLayout()) {
 		mobileControls?.classList.add("visible");
 		btnControls?.classList.add("active");
 	}
 
-	// ---- Virtual joystick ----
 	const base = document.getElementById("joystickBase");
 	const stick = document.getElementById("joystickStick");
-	const zone = document.getElementById("joystickZone");
-	if (base && stick && zone && renderer.controls) {
+	if (base && stick && renderer.controls) {
 		const maxRadius = 40;
 		let active = false;
 		let pointerId = null;
@@ -802,7 +795,7 @@ treeRefresh2();
 			}
 			stick.style.transform = `translate(calc(-50% + ${nx}px), calc(-50% + ${ny}px))`;
 			const jx = nx / maxRadius;
-			const jy = -ny / maxRadius; // invert Y so up = forward
+			const jy = -ny / maxRadius;
 			renderer.controls.setJoystickInput(jx, jy);
 		}
 
@@ -843,7 +836,6 @@ treeRefresh2();
 		base.addEventListener("pointercancel", onUp);
 	}
 
-	// Up / Down buttons
 	const btnUp = document.getElementById("btnMoveUp");
 	const btnDown = document.getElementById("btnMoveDown");
 	function bindVert(btn, isUp) {
